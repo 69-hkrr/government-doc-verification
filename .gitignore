@@ -1,0 +1,25 @@
+cat << 'EOF' > .gitignore
+# Node modules
+**/node_modules/
+
+# Env / secrets
+**/.env
+
+# Fabric wallet (contains private keys)
+wallet/
+**/wallet/
+
+# Fabric crypto materials
+crypto-config/
+channel-artifacts/
+
+# Logs & temp files
+logs/
+**/*.log
+temp/
+uploads/
+
+# Generated metadata
+app/uploads/
+EOF
+
