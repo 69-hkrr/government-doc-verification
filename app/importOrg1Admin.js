@@ -1,58 +1,69 @@
-import pkg from "fabric-network";
-const { Wallets } = pkg;
-
+// app/importOrg1Admin.js
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
+import { Wallets } from "fabric-network";
 
-// Fix __dirname in ES modules
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 async function main() {
   try {
-    // 1) Load Org1 connection profile (just for structure; not strictly required here)
-    const ccpPath = path.resolve(__dirname, "config", "org1Connection.json");
-    const ccpJSON = fs.readFileSync(ccpPath, "utf8");
-    JSON.parse(ccpJSON); // sanity check
-
-    // 2) Wallet (same folder as app)
-    const walletPath = path.join(__dirname, "wallet");
+    // ✅ Wallet folder: /home/hamza/fabric-projects/government-doc-verification/wallet
+    const walletPath = path.resolve(__dirname, "..", "wallet");
     const wallet = await Wallets.newFileSystemWallet(walletPath);
+    console.log("📁 Using wallet path:", walletPath);
 
-    // 3) Check if admin already exists
-    const existing = await wallet.get("org1admin");
+    const identityLabel = "org1Admin";
+
+    // If already exists, just log and exit
+    const existing = await wallet.get(identityLabel);
     if (existing) {
-      console.log('✔ Org1 admin identity "org1admin" already exists in wallet');
+      console.log(`ℹ️ Identity "${identityLabel}" already exists in wallet.`);
       return;
     }
 
-    // 4) Load cert + key from *current* MSP
-    const credPath =
+    // ✅ Paths to Org1 admin cert and key from fabric-samples test-network
+    const cryptoBase =
       "/home/hamza/fabric-samples/test-network/organizations/peerOrganizations/org1.example.com/users/Admin@org1.example.com/msp";
 
-    const certPath = path.join(credPath, "signcerts", "cert.pem");
-    const cert = fs.readFileSync(certPath).toString();
+    const certPath = path.join(cryptoBase, "signcerts", "cert.pem");
+    const keyDir = path.join(cryptoBase, "keystore");
 
-    const keyDir = path.join(credPath, "keystore");
-    const keyFiles = fs.readdirSync(keyDir);
-    if (!keyFiles || keyFiles.length === 0) {
-      throw new Error(`No key files found in ${keyDir}`);
+    if (!fs.existsSync(certPath)) {
+      throw new Error(`Admin cert not found at ${certPath}`);
     }
-    const keyPath = path.join(keyDir, keyFiles[0]);
-    const privateKey = fs.readFileSync(keyPath).toString();
+    if (!fs.existsSync(keyDir)) {
+      throw new Error(`Key directory not found at ${keyDir}`);
+    }
 
-    const identityData = {
-      credentials: { certificate: cert, privateKey },
+    const keyFiles = fs.readdirSync(keyDir);
+    if (keyFiles.length === 0) {
+      throw new Error(`No private key files found in ${keyDir}`);
+    }
+
+    const keyPath = path.join(keyDir, keyFiles[0]);
+
+    console.log("🔐 Using cert:", certPath);
+    console.log("🔑 Using key:", keyPath);
+
+    const cert = fs.readFileSync(certPath).toString();
+    const key = fs.readFileSync(keyPath).toString();
+
+    const identity = {
+      credentials: {
+        certificate: cert,
+        privateKey: key,
+      },
       mspId: "Org1MSP",
-      type: "X.509"
+      type: "X.509",
     };
 
-    await wallet.put("org1admin", identityData);
-
-    console.log("✔ Org1 admin identity imported successfully");
-  } catch (error) {
-    console.error("❌ FAILED to import Org1 admin:", error);
+    await wallet.put(identityLabel, identity);
+    console.log(`✅ Imported identity "${identityLabel}" into wallet.`);
+  } catch (err) {
+    console.error("❌ Failed to import org1Admin:", err);
+    process.exit(1);
   }
 }
 

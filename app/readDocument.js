@@ -34,7 +34,7 @@ async function main() {
     });
 
     // ✅ 5. Get network & contract
-    const network = await gateway.getNetwork('govchannel');
+    const network = await gateway.getNetwork('mychannel');
     const contract = network.getContract('government');
 
     // ✅ 6. Get docID (from CLI argument or default)

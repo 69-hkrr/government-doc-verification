@@ -59,7 +59,7 @@
     }
   },
   "channels": {
-    "govchannel": {
+    "mychannel": {
       "orderers": [
         "orderer.example.com"
       ],

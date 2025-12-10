@@ -32,7 +32,7 @@ async function main() {
       discovery: { enabled: true, asLocalhost: true },
     });
 
-    const network = await gateway.getNetwork("govchannel");
+    const network = await gateway.getNetwork("mychannel");
     const contract = network.getContract("government");
 
     const result = await contract.submitTransaction(

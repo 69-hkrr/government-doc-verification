@@ -2,7 +2,7 @@ import path from "path";
 import fs from "fs";
 import { Gateway, Wallets } from "fabric-network";
 
-const channelName = "govchannel";
+const channelName = "mychannel";
 const chaincodeName = "government";
 
 // ESM replacement for __dirname
