@@ -4,12 +4,20 @@ import {
   readDocument,
   updateDocumentStatus,
 } from "../controllers/documentController.js";
+import { uploadDocument } from "../controllers/uploadController.js";
+import { upload } from "../middleware/upload.js";
 
 const router = express.Router();
 
 /**
+ * POST /api/documents
+ * Citizen uploads a document file + metadata to mint new record.
+ */
+router.post("/", upload.single("file"), uploadDocument);
+
+/**
  * GET /api/documents/:docId
- * Used by police/verifier to fetch document details by docId
+ * Used by police/verifier to fetch document details by docId.
  */
 router.get("/:docId", readDocument);
 

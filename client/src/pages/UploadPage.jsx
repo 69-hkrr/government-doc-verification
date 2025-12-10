@@ -27,7 +27,7 @@ export default function UploadPage() {
       formData.append("docType", docType);
       formData.append("file", file);
 
-      const res = await api.post("/api/upload", formData, {
+      const res = await api.post("/api/documents", formData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
 

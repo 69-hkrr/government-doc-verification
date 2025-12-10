@@ -5,7 +5,6 @@ dotenv.config();
 import express from "express";
 import cors from "cors";
 
-import uploadRoutes from "./routes/uploadRoutes.js";
 import documentRoutes from "./routes/documentRoutes.js";
 
 const app = express();
@@ -22,11 +21,8 @@ app.get("/", (req, res) => {
   res.send("Government Document Verification API is running ✅");
 });
 
-// ⬇️ Upload routes
-// If uploadRoutes has router.post("/", ...) then final endpoint = POST /api/upload
-app.use("/api/upload", uploadRoutes);
-
-// ⬇️ Document routes (read + update status)
+// ⬇️ Document routes (create + read + update status)
+// POST   /api/documents
 // GET    /api/documents/:docId
 // PATCH  /api/documents/:docId/status
 app.use("/api/documents", documentRoutes);
