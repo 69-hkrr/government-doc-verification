@@ -27,7 +27,7 @@ app.get("/", (req, res) => {
 // PATCH  /api/documents/:docId/status
 app.use("/api/documents", documentRoutes);
 
-const PORT = process.env.PORT || 3001;
+const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`🚀 API Server running at http://localhost:${PORT}`);
 });
