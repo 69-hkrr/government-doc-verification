@@ -41,6 +41,55 @@ async function getContract() {
 }
 
 /**
+ * GET /api/documents
+ * Returns every stored document plus aggregate counts per status.
+ */
+export async function listDocuments(req, res) {
+  let gateway;
+  try {
+    const ctx = await getContract();
+    gateway = ctx.gateway;
+    const contract = ctx.contract;
+
+    const resultBuf = await contract.evaluateTransaction("getAllDocuments");
+    const rawPayload = resultBuf?.toString() || "[]";
+
+    let parsed;
+    try {
+      parsed = JSON.parse(rawPayload);
+    } catch {
+      parsed = [];
+    }
+
+    const documents = Array.isArray(parsed) ? parsed : [parsed].filter(Boolean);
+    const stats = documents.reduce((acc, doc) => {
+      const status = (doc?.status || "UNKNOWN").toUpperCase();
+      acc[status] = (acc[status] || 0) + 1;
+      return acc;
+    }, {});
+
+    await gateway.disconnect();
+
+    return res.json({
+      success: true,
+      documents,
+      stats,
+      count: documents.length,
+    });
+  } catch (err) {
+    console.error("❌ listDocuments error:", err);
+    if (gateway) {
+      try {
+        await gateway.disconnect();
+      } catch {}
+    }
+    return res
+      .status(500)
+      .json({ success: false, error: err.message || "Internal error" });
+  }
+}
+
+/**
  * GET /api/documents/:docId
  * Used by verifier (e.g. police) to fetch a document by docId
  */

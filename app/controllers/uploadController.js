@@ -45,9 +45,10 @@ export const uploadDocument = async (req, res) => {
     const network = await gateway.getNetwork("mychannel");
     const contract = network.getContract("govcontract");
 
-    // 6) Submit transaction (ALL 9 ARGS)
-    const resultBuffer = await contract.submitTransaction(
-      "createDocument",
+    // 6) Submit transaction (ALL 9 ARGS) & capture txId for UI
+    const tx = contract.createTransaction("createDocument");
+    const txId = tx.getTransactionId();
+    const resultBuffer = await tx.submit(
       docId,
       fullName,
       documentType,
@@ -70,6 +71,7 @@ export const uploadDocument = async (req, res) => {
       ipfsCid: cid,
       ipfsGatewayUrl: gatewayUrl,
       blockchainRecord: resultJson,
+      txId,
     });
 
   } catch (err) {
